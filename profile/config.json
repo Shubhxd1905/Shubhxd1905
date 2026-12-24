@@ -1,0 +1,26 @@
+{
+  "username": "Shubhxd1905",
+  "name": "SHUBHAM",
+  "role": "Full stack developer building AI-powered web experiences",
+  "location": "Location not set",
+  "photo": "portrait.jpg",
+  "about": [
+    { "message": "Building LinkedPulse and ShopAssist-AI", "date": "Today" },
+    { "message": "Exploring TypeScript and JavaScript", "date": "This week" },
+    { "message": "Published ShopAssist-AI", "date": "Recently" },
+    { "message": "Created my GitHub account", "date": "Sep 2023" }
+  ],
+  "stack": ["TypeScript", "JavaScript", "Python", "HTML5", "CSS3", "React", "Node.js", "Docker"],
+  "projects": [
+    { "name": "LinkedPulse", "url": "https://github.com/Shubhxd1905/LinkedPulse", "description": "An AI-powered LinkedIn profile and content optimizer.", "language": "TypeScript", "tags": ["AI", "Full stack"] },
+    { "name": "ShopAssist-AI", "url": "https://github.com/Shubhxd1905/ShopAssist-AI", "description": "An AI shopping assistant for discovering and comparing products conversationally.", "language": "JavaScript", "tags": ["AI", "Shopping"] },
+    { "name": "Shubhxd1905", "url": "https://github.com/Shubhxd1905/Shubhxd1905", "description": "My GitHub profile repository and personal README.", "language": "Markdown", "tags": ["Profile", "SVG"] },
+    { "name": "Project slot", "url": null, "description": "Add your next repository in config.json.", "language": null, "tags": [] }
+  ],
+  "links": [
+    { "name": "Instagram", "url": null },
+    { "name": "GitHub", "url": "https://github.com/Shubhxd1905" },
+    { "name": "LinkedIn", "url": null },
+    { "name": "Email", "url": null }
+  ]
+}
