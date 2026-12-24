@@ -1,26 +1,27 @@
 {
   "username": "Shubhxd1905",
   "name": "SHUBHAM",
-  "role": "Full stack developer building AI-powered web experiences",
-  "location": "Location not set",
-  "photo": "portrait.jpg",
+  "role": "AI-Assisted Full-Stack Developer",
+  "location": "NEW DELHI, INDIA",
+  "photo": "IMG_20261224_194106.jpg",
+  "photoCrop": { "left": 0.325, "top": 0, "size": 0.40 },
   "about": [
     { "message": "Building LinkedPulse and ShopAssist-AI", "date": "Today" },
     { "message": "Exploring TypeScript and JavaScript", "date": "This week" },
-    { "message": "Published ShopAssist-AI", "date": "Recently" },
-    { "message": "Created my GitHub account", "date": "Sep 2023" }
+    { "message": "Shipped ShopAssist-AI", "date": "Last month" },
+    { "message": "Started my development journey", "date": "2024" }
   ],
-  "stack": ["TypeScript", "JavaScript", "Python", "HTML5", "CSS3", "React", "Node.js", "Docker"],
+  "stack": ["TypeScript", "JavaScript", "Python", "HTML5", "CSS3", "React", "Node.js", "Docker", "PostgreSQL"],
   "projects": [
     { "name": "LinkedPulse", "url": "https://github.com/Shubhxd1905/LinkedPulse", "description": "An AI-powered LinkedIn profile and content optimizer.", "language": "TypeScript", "tags": ["AI", "Full stack"] },
     { "name": "ShopAssist-AI", "url": "https://github.com/Shubhxd1905/ShopAssist-AI", "description": "An AI shopping assistant for discovering and comparing products conversationally.", "language": "JavaScript", "tags": ["AI", "Shopping"] },
-    { "name": "Shubhxd1905", "url": "https://github.com/Shubhxd1905/Shubhxd1905", "description": "My GitHub profile repository and personal README.", "language": "Markdown", "tags": ["Profile", "SVG"] },
-    { "name": "Project slot", "url": null, "description": "Add your next repository in config.json.", "language": null, "tags": [] }
+    { "name": "Shubhxd1905", "url": "https://github.com/Shubhxd1905/Shubhxd1905", "description": "My GitHub profile with animated SVG cards generated using Node.js.", "language": "JavaScript", "tags": ["Profile", "SVG"] },
+    { "name": "Add a repository", "url": null, "description": "Configure your fourth project in profile/config.json.", "language": null, "tags": [] }
   ],
   "links": [
-    { "name": "Instagram", "url": null },
+    { "name": "Instagram", "url": "https://www.instagram.com/i_am_shubhamxd/" },
     { "name": "GitHub", "url": "https://github.com/Shubhxd1905" },
-    { "name": "LinkedIn", "url": null },
-    { "name": "Email", "url": null }
+    { "name": "LinkedIn", "url": "https://www.linkedin.com/in/shubham-kumar-xd19" },
+    { "name": "Email", "url": "mailto:shubham.yadavxd@gmail.com" }
   ]
 }

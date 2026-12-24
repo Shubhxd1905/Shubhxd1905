@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import subsetFont from 'subset-font';
 import * as icons from 'simple-icons';
@@ -34,17 +35,25 @@ function logo(name,x,y,size,color) {
   const key = iconMap[name] ?? ('si' + String(name).replace(/[^a-z0-9]/gi,''));
   const icon = icons[key];
   if (icon?.path) return '<path fill="'+color+'" transform="translate('+x+' '+y+') scale('+size/24+')" d="'+icon.path+'"/>';
-  const shape = name === 'Email' ? '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>' : '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>';
+  const shapes = {
+    Email: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',
+    LinkedIn: '<rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 10v8m0-12v1m5 11v-8m0 3c0-4 6-4 6 0v5"/>',
+    PostgreSQL: '<path d="M6 15c-4-2-4-9 0-11 3-2 5 0 6 1 2-2 7-2 8 2 2 5-1 8-5 9l-1 4c-1 2-4 2-4-1v-5c-2 3-4 3-4 1zM8 8h1m6 0h1"/>'
+  };
+  const shape = shapes[name] ?? '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>';
   return '<g transform="translate('+x+' '+y+') scale('+size/24+')" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shape+'</g>';
 }
 // Crop the supplied portrait to the face before sampling its luminance.
 let portrait;
 try {
   const file = new URL(config.photo,base);
-  const meta = await sharp(file.pathname.replace(/^\/(?=[A-Za-z]:)/,'')).metadata();
+  const path = fileURLToPath(file);
+  const meta = await sharp(path).metadata();
   const w = meta.width, h = meta.height;
-  const left = Math.floor(w*0.345), top = 0, side = Math.floor(Math.min(w*0.34,h));
-  portrait = await sharp(file.pathname.replace(/^\/(?=[A-Za-z]:)/,'')).extract({left,top,width:side,height:side}).resize(40,40).removeAlpha().raw().toBuffer();
+  const crop = config.photoCrop ?? {left:0.22,top:0.07,size:0.56};
+  const left = Math.floor(w*crop.left), top = Math.floor(h*crop.top);
+  const side = Math.floor(Math.min(w*crop.size,w-left,h-top));
+  portrait = await sharp(path).extract({left,top,width:side,height:side}).resize(40,40).removeAlpha().raw().toBuffer();
 } catch (e) { console.warn('Portrait unavailable; using a pixel placeholder:', e.message); }
 
 const glyphs = {
@@ -72,7 +81,7 @@ async function card(name,w,h,draw) {
     const chars = new Set();
     const label = (x,y,s,size=22,color=p.text,extra='') => {
       for (const c of String(s)) chars.add(c);
-      return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" '+extra+'>'+esc(s)+'</text>';
+      return '<text class="reveal" style="--d:'+(0.12+Math.min(1,y/h)*0.55).toFixed(2)+'s" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" '+extra+'>'+esc(s)+'</text>';
     };
     const square = (x,y,s,color,delay=0,cls='pop') =>
       '<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="'+Math.max(1,s*.17)+'" fill="'+color+'" class="'+cls+'" style="--d:'+delay.toFixed(2)+'s"/>';
@@ -101,7 +110,8 @@ await card('header',1280,420,({p,label,square})=>{
   for(let y=0;y<40;y++) for(let x=0;x<40;x++){
     const i=(y*40+x)*3;
     const lum=portrait ? (portrait[i]*.2126+portrait[i+1]*.7152+portrait[i+2]*.0722) : 100;
-    const inside=((x-19.5)/17.2)**2+((y-19.5)/22)**2 < 1;
+    const halfWidth = y < 3 ? 5+y*3 : y < 12 ? 12+(y-3)*.35 : y < 28 ? 13.5 : Math.max(0,13.5-(y-28)*.92);
+    const inside = Math.abs(x-20) < halfWidth;
     const color=inside ? p.face[Math.min(6,Math.floor(lum/256*7))] : p.sq[0];
     s+=square(64+x*7.8,54+y*7.8,6.5,color,(x+y)*.014);
   }
@@ -110,19 +120,19 @@ await card('header',1280,420,({p,label,square})=>{
     s+='<rect x="'+(430+x*14.2)+'" y="'+(48+y*14.2)+'" width="11" height="11" rx="2" fill="'+p.sq[n<170?0:1]+'"/>';
   }
   const word=config.name.toUpperCase();
-  const step=Math.min(15,790/(word.length*6));
+  const step=Math.min(14.2,790/(word.length*6));
   let mask='';
   for(let k=0;k<word.length;k++) (glyphs[word[k]]??glyphs[' ']).split(' ').forEach((row,y)=>{
     [...row].forEach((v,x)=>{
       if(v==='1') {
-        const xx=447+(k*6+x)*step, yy=79+y*step;
-        s+=square(xx,yy,step*.79,p.sq[3],1.2+(k*5+x)*.045,'namebit');
-        mask+='<rect x="'+xx+'" y="'+yy+'" width="'+(step*.79)+'" height="'+(step*.79)+'" rx="2"/>';
+        const xx=430+(k*6+x)*step, yy=48+(2+y)*step;
+        s+=square(xx,yy,step*11/14.2,p.sq[3],1.2+(k*5+x)*.045,'namebit');
+        mask+='<rect x="'+xx+'" y="'+yy+'" width="'+(step*11/14.2)+'" height="'+(step*11/14.2)+'" rx="2"/>';
       }
     });
   });
   const nameWidth=word.length*6*step;
-  s+='<defs><clipPath id="name-mask">'+mask+'</clipPath><linearGradient id="shine"><stop stop-color="'+p.sq[1]+'" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="'+p.sq[1]+'" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#name-mask)"><rect class="sweep" x="447" y="79" width="'+nameWidth+'" height="'+(7*step)+'" fill="url(#shine)" style="--d:0s"/></g>';
+  s+='<defs><clipPath id="name-mask">'+mask+'</clipPath><linearGradient id="shine"><stop stop-color="'+p.sq[1]+'" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="'+p.sq[1]+'" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#name-mask)"><rect class="sweep" x="430" y="'+(48+2*step)+'" width="'+nameWidth+'" height="'+(7*step)+'" fill="url(#shine)" style="--d:0s"/></g>';
   s+=label(430,294,config.role,25)+label(430,337,config.location,19,p.muted);
   s+=label(64,393,'@'+config.username,17,p.muted);
   return s;
